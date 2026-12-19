@@ -307,6 +307,42 @@ describe("JSONCSourceCode", () => {
       assert.strictEqual(sourceCode.lines[1], '  "key": "value"');
       assert.strictEqual(sourceCode.lines[2], "}");
     });
+
+    it("should split source text on CR line endings", () => {
+      const code = `{\r  "key": "value"\r}`;
+      const sourceCode = createSourceCode(code);
+
+      assert.deepStrictEqual(sourceCode.lines, [
+        "{",
+        '  "key": "value"',
+        "}",
+      ]);
+    });
+
+    it("should split source text on CRLF line endings", () => {
+      const code = `{\r\n  "key": "value"\r\n}`;
+      const sourceCode = createSourceCode(code);
+
+      assert.deepStrictEqual(sourceCode.lines, [
+        "{",
+        '  "key": "value"',
+        "}",
+      ]);
+    });
+
+    it("should split source text on U+2028 and U+2029 line separators", () => {
+      // The parser counts these as line breaks, so `lines` must too,
+      // otherwise rules that index into `lines` by line number crash.
+      const code = `"a\u2028b\u2028c"`;
+      const sourceCode = createSourceCode(code);
+
+      assert.deepStrictEqual(sourceCode.lines, ['"a', "b", 'c"']);
+
+      const code2 = `"a\u2029b"`;
+      const sourceCode2 = createSourceCode(code2);
+
+      assert.deepStrictEqual(sourceCode2.lines, ['"a', 'b"']);
+    });
   });
 
   describe("parserServices", () => {

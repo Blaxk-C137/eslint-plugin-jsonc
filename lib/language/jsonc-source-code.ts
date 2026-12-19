@@ -104,6 +104,11 @@ export class JSONCSourceCode extends TextSourceCodeBase<{
     super({
       ast: config.ast,
       text: config.text,
+      // The parser counts CR, LF, CRLF, U+2028 and U+2029 as line breaks,
+      // so `lines` must split on the same set. The default pattern
+      // (`/\r?\n/u`) misses CR-only files and raw U+2028/U+2029 in strings,
+      // which makes `lines` shorter than the parser's line numbers.
+      lineEndingPattern: /\r\n|[\n\r\u2028\u2029]/u,
     });
     this.hasBOM = Boolean(config.hasBOM);
     this.parserServices = config.parserServices;
